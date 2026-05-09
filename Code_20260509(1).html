@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三餐规划仓库系统</title>
+    <!-- 引入样式引擎 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 自定义灰蓝色主色调 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#607D8B', // 主灰蓝色
+                        primaryDark: '#455A64', // 深灰蓝色
+                        primaryLight: '#B0BEC5', // 浅灰蓝色
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .card-shadow {
+                box-shadow: 0 2px 15px rgba(96, 125, 139, 0.15);
+            }
+            .btn-hover {
+                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-4">
+            <h1 class="text-2xl font-bold text-center">三餐规划仓库系统</h1>
+            <div class="flex justify-center mt-4 gap-2 flex-wrap">
+                <button id="tab-meal" class="tab-btn px-6 py-2 rounded-full bg-white text-primaryDark font-medium btn-hover active">餐食规划</button>
+                <button id="tab-warehouse" class="tab-btn px-6 py-2 rounded-full bg-primaryLight/30 text-white font-medium btn-hover">食材仓库</button>
+                <button id="tab-help" class="tab-btn px-6 py-2 rounded-full bg-primaryLight/30 text-white font-medium btn-hover">使用说明</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8 max-w-4xl flex-grow">
+        <!-- 餐食规划页面 -->
+        <section id="page-meal" class="page-content">
+            <!-- 日期选择 -->
+            <div class="bg-white rounded-xl p-4 card-shadow mb-6">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <label for="date-select" class="font-medium text-gray-700">选择日期：</label>
+                    <input type="date" id="date-select" class="border border-gray-200 rounded-lg px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+            </div>
+
+            <!-- 三餐卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- 早餐卡片 -->
+                <div class="bg-white rounded-xl p-5 card-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-primaryDark">早餐</h3>
+                        <button id="add-breakfast" class="bg-primary text-white rounded-lg px-3 py-1 text-sm btn-hover">+ 添加</button>
+                    </div>
+                    <div id="breakfast-list" class="space-y-2 min-h-[100px]">
+                        <p class="text-gray-400 text-center py-4">暂无早餐规划</p>
+                    </div>
+                </div>
+
+                <!-- 午餐卡片 -->
+                <div class="bg-white rounded-xl p-5 card-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-primaryDark">午餐</h3>
+                        <button id="add-lunch" class="bg-primary text-white rounded-lg px-3 py-1 text-sm btn-hover">+ 添加</button>
+                    </div>
+                    <div id="lunch-list" class="space-y-2 min-h-[100px]">
+                        <p class="text-gray-400 text-center py-4">暂无午餐规划</p>
+                    </div>
+                </div>
+
+                <!-- 晚餐卡片 -->
+                <div class="bg-white rounded-xl p-5 card-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-primaryDark">晚餐</h3>
+                        <button id="add-dinner" class="bg-primary text-white rounded-lg px-3 py-1 text-sm btn-hover">+ 添加</button>
+                    </div>
+                    <div id="dinner-list" class="space-y-2 min-h-[100px]">
+                        <p class="text-gray-400 text-center py-4">暂无晚餐规划</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 食材仓库页面 -->
+        <section id="page-warehouse" class="page-content hidden">
+            <!-- 添加食材表单 -->
+            <div class="bg-white rounded-xl p-5 card-shadow mb-6">
+                <h3 class="text-xl font-bold text-primaryDark mb-4">添加食材</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="food-name" placeholder="食材名称" class="border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                    <input type="number" id="food-count" placeholder="数量" step="0.01" class="border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                    <input type="text" id="food-unit" placeholder="单位（如kg、个）" class="border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                    <button id="add-food" class="bg-primary text-white rounded-lg py-2 font-medium btn-hover">添加到仓库</button>
+                </div>
+            </div>
+
+            <!-- 食材库存列表 -->
+            <div class="bg-white rounded-xl p-5 card-shadow">
+                <h3 class="text-xl font-bold text-primaryDark mb-4">食材库存</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-2 text-gray-700">食材名称</th>
+                                <th class="text-left py-3 px-2 text-gray-700">库存数量</th>
+                                <th class="text-left py-3 px-2 text-gray-700">单位</th>
+                                <th class="text-right py-3 px-2 text-gray-700">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="food-list">
+                            <tr>
+                                <td colspan="4" class="text-center py-6 text-gray-400">暂无食材，快去添加吧~</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 使用说明页面 -->
+        <section id="page-help" class="page-content hidden">
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <h3 class="text-2xl font-bold text-primaryDark mb-4">使用说明</h3>
+                <div class="space-y-4 text-gray-700">
+                    <div>
+                        <h4 class="font-bold text-lg mb-2">📅 餐食规划功能</h4>
+                        <p>1. 选择日期，可查看/编辑对应日期的三餐规划</p>
+                        <p>2. 点击「+ 添加」按钮，添加对应餐次的餐品</p>
+                        <p>3. 点击餐品后的删除按钮，可移除不需要的餐品</p>
+                        <p>4. 所有数据自动保存在本地，刷新页面不会丢失</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-2">🥬 食材仓库功能</h4>
+                        <p>1. 填写食材名称、数量、单位，点击添加即可入库</p>
+                        <p>2. 可修改食材的库存数量，点击更新实时生效</p>
+                        <p>3. 可删除不需要的食材记录</p>
+                        <p>4. 重复添加同一种食材时，会自动累加库存</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-2">🔒 HTTPS部署方法</h4>
+                        <p>1. 将本文件保存为 <code class="bg-gray-100 px-2 py-1 rounded">index.html</code></p>
+                        <p>2. 上传到GitHub Pages、Vercel、Netlify等静态托管平台</p>
+                        <p>3. 托管平台会自动提供HTTPS证书，无需额外配置</p>
+                        <p>4. 本地直接打开也可正常使用所有功能</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部 -->
+    <footer class="bg-primary text-white py-4 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p>三餐规划仓库系统 © 2024</p>
+        </div>
+    </footer>
+
+    <!-- 核心交互逻辑 -->
+    <script>
+        // 全局数据存储
+        let mealPlans = JSON.parse(localStorage.getItem('mealPlans')) || {};
+        let foodWarehouse = JSON.parse(localStorage.getItem('foodWarehouse')) || [];
+        let currentDate = new Date().toISOString().split('T')[0];
+
+        // 初始化日期选择器
+        const dateSelect = document.getElementById('date-select');
+        dateSelect.value = currentDate;
+
+        // 标签页切换逻辑
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const pageContents = document.querySelectorAll('.page-content');
+        tabBtns.forEach((btn, index) => {
+            btn.addEventListener('click', () => {
+                // 切换标签样式
+                tabBtns.forEach(b => {
+                    b.classList.remove('bg-white', 'text-primaryDark');
+                    b.classList.add('bg-primaryLight/30', 'text-white');
+                });
+                btn.classList.remove('bg-primaryLight/30', 'text-white');
+                btn.classList.add('bg-white', 'text-primaryDark');
+                // 切换页面内容
+                pageContents.forEach(page => page.classList.add('hidden'));
+                pageContents[index].classList.remove('hidden');
+            });
+        });
+
+        // ------------------------------
+        // 餐食规划核心逻辑
+        // ------------------------------
+        // 渲染当前日期的三餐
+        function renderMeals() {
+            const breakfastList = document.getElementById('breakfast-list');
+            const lunchList = document.getElementById('lunch-list');
+            const dinnerList = document.getElementById('dinner-list');
+            const currentMeals = mealPlans[currentDate] || { breakfast: [], lunch: [], dinner: [] };
+
+            // 渲染早餐
+            breakfastList.innerHTML = '';
+            currentMeals.breakfast.forEach((item, index) => {
+                breakfastList.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-50 rounded-lg px-3 py-2">
+                        <span>${item}</span>
+                        <button class="delete-meal text-red-500 text-sm" data-type="breakfast" data-index="${index}">删除</button>
+                    </div>
+                `;
+            });
+            if (currentMeals.breakfast.length === 0) {
+                breakfastList.innerHTML = '<p class="text-gray-400 text-center py-4">暂无早餐规划</p>';
+            }
+
+            // 渲染午餐
+            lunchList.innerHTML = '';
+            currentMeals.lunch.forEach((item, index) => {
+                lunchList.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-50 rounded-lg px-3 py-2">
+                        <span>${item}</span>
+                        <button class="delete-meal text-red-500 text-sm" data-type="lunch" data-index="${index}">删除</button>
+                    </div>
+                `;
+            });
+            if (currentMeals.lunch.length === 0) {
+                lunchList.innerHTML = '<p class="text-gray-400 text-center py-4">暂无午餐规划</p>';
+            }
+
+            // 渲染晚餐
+            dinnerList.innerHTML = '';
+            currentMeals.dinner.forEach((item, index) => {
+                dinnerList.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-50 rounded-lg px-3 py-2">
+                        <span>${item}</span>
+                        <button class="delete-meal text-red-500 text-sm" data-type="dinner" data-index="${index}">删除</button>
+                    </div>
+                `;
+            });
+            if (currentMeals.dinner.length === 0) {
+                dinnerList.innerHTML = '<p class="text-gray-400 text-center py-4">暂无晚餐规划</p>';
+            }
+
+            // 绑定餐品删除事件
+            document.querySelectorAll('.delete-meal').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const type = e.target.dataset.type;
+                    const index = e.target.dataset.index;
+                    mealPlans[currentDate][type].splice(index, 1);
+                    saveMealData();
+                    renderMeals();
+                });
+            });
+        }
+
+        // 保存餐食数据到本地
+        function saveMealData() {
+            localStorage.setItem('mealPlans', JSON.stringify(mealPlans));
+        }
+
+        // 日期切换事件
+        dateSelect.addEventListener('change', (e) => {
+            currentDate = e.target.value;
+            if (!mealPlans[currentDate]) {
+                mealPlans[currentDate] = { breakfast: [], lunch: [], dinner: [] };
+            }
+            renderMeals();
+        });
+
+        // 添加早餐
+        document.getElementById('add-breakfast').addEventListener('click', () => {
+            const mealName = prompt('请输入早餐名称：');
+            if (mealName && mealName.trim()) {
+                if (!mealPlans[currentDate]) mealPlans[currentDate] = { breakfast: [], lunch: [], dinner: [] };
+                mealPlans[currentDate].breakfast.push(mealName.trim());
+                saveMealData();
+                renderMeals();
+            }
+        });
+
+        // 添加午餐
+        document.getElementById('add-lunch').addEventListener('click', () => {
+            const mealName = prompt('请输入午餐名称：');
+            if (mealName && mealName.trim()) {
+                if (!mealPlans[currentDate]) mealPlans[currentDate] = { breakfast: [], lunch: [], dinner: [] };
+                mealPlans[currentDate].lunch.push(mealName.trim());
+                saveMealData();
+                renderMeals();
+            }
+        });
+
+        // 添加晚餐
+        document.getElementById('add-dinner').addEventListener('click', () => {
+            const mealName = prompt('请输入晚餐名称：');
+            if (mealName && mealName.trim()) {
+                if (!mealPlans[currentDate]) mealPlans[currentDate] = { breakfast: [], lunch: [], dinner: [] };
+                mealPlans[currentDate].dinner.push(mealName.trim());
+                saveMealData();
+                renderMeals();
+            }
+        });
+
+        // ------------------------------
+        // 食材仓库核心逻辑
+        // ------------------------------
+        // 渲染食材仓库列表
+        function renderFoodWarehouse() {
+            const foodList = document.getElementById('food-list');
+            foodList.innerHTML = '';
+
+            if (foodWarehouse.length === 0) {
+                foodList.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center py-6 text-gray-400">暂无食材，快去添加吧~</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            foodWarehouse.forEach((item, index) => {
+                foodList.innerHTML += `
+                    <tr class="border-b border-gray-100">
+                        <td class="py-3 px-2">${item.name}</td>
+                        <td class="py-3 px-2">
+                            <input type="number" class="w-20 border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary" value="${item.count}" step="0.01" id="food-count-${index}">
+                        </td>
+                        <td class="py-3 px-2">${item.unit}</td>
+                        <td class="py-3 px-2 text-right">
+                            <button class="update-food text-primary mr-3" data-index="${index}">更新</button>
+                            <button class="delete-food text-red-500" data-index="${index}">删除</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // 绑定库存更新事件
+            document.querySelectorAll('.update-food').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.dataset.index;
+                    const newCount = document.getElementById(`food-count-${index}`).value;
+                    if (newCount !== '' && !isNaN(newCount)) {
+                        foodWarehouse[index].count = parseFloat(newCount);
+                        saveFoodData();
+                        renderFoodWarehouse();
+                    }
+                });
+            });
+
+            // 绑定食材删除事件
+            document.querySelectorAll('.delete-food').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.dataset.index;
+                    if (confirm(`确定要删除「${foodWarehouse[index].name}」吗？`)) {
+                        foodWarehouse.splice(index, 1);
+                        saveFoodData();
+                        renderFoodWarehouse();
+                    }
+                });
+            });
+        }
+
+        // 保存食材数据到本地
+        function saveFoodData() {
+            localStorage.setItem('foodWarehouse', JSON.stringify(foodWarehouse));
+        }
+
+        // 添加食材事件
+        document.getElementById('add-food').addEventListener('click', () => {
+            const name = document.getElementById('food-name').value.trim();
+            const count = document.getElementById('food-count').value.trim();
+            const unit = document.getElementById('food-unit').value.trim();
+
+            if (!name) { alert('请输入食材名称'); return; }
+            if (!count || isNaN(count)) { alert('请输入正确的数量'); return; }
+            if (!unit) { alert('请输入单位'); return; }
+
+            // 重复食材自动累加库存
+            const existIndex = foodWarehouse.findIndex(item => item.name === name);
+            if (existIndex !== -1) {
+                foodWarehouse[existIndex].count = parseFloat(foodWarehouse[existIndex].count) + parseFloat(count);
+            } else {
+                foodWarehouse.push({ name: name, count: parseFloat(count), unit: unit });
+            }
+
+            // 清空表单
+            document.getElementById('food-name').value = '';
+            document.getElementById('food-count').value = '';
+            document.getElementById('food-unit').value = '';
+
+            saveFoodData();
+            renderFoodWarehouse();
+        });
+
+        // 页面初始化
+        window.onload = () => {
+            renderMeals();
+            renderFoodWarehouse();
+        };
+    </script>
+</body>
+</html>
